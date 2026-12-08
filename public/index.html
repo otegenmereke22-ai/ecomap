@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoMap — қалдықты ЖИ арқылы тану және қабылдау пункттерінің картасы</title>
+  <meta name="description" content="Қалдықты суретке түсіріңіз: нейрожелі түрін анықтап, Ақтаудағы ең жақын қабылдау пунктін көрсетеді.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-map">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-logo" aria-hidden="true">♻️</span>
+      <span>
+        <strong>EcoMap</strong>
+        <small>Ақтау · қалдықты тану және өткізу картасы</small>
+      </span>
+    </a>
+    <nav class="topbar-actions">
+      <a class="btn btn-ghost" href="/box3d.html">🧊 EcoMap-бокс 3D</a>
+      <button class="btn btn-primary" id="btn-suggest" type="button">＋ Пункт ұсыну</button>
+      <a class="btn btn-ghost" href="/admin.html">Әкімші</a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" aria-label="Пункттер тізімі">
+      <div class="sidebar-controls">
+        <button class="ai-cta" id="btn-ai" type="button">
+          <span class="ai-cta-icon" aria-hidden="true">📷</span>
+          <span>
+            <strong>Суретке түсіріп анықтау</strong>
+            <small>ЖИ қалдық түрін тауып, ең жақын пунктті көрсетеді</small>
+          </span>
+        </button>
+        <label class="search">
+          <span class="visually-hidden">Іздеу</span>
+          <input id="search" type="search" placeholder="Атауы немесе мекенжайы бойынша іздеу…" autocomplete="off">
+        </label>
+        <div class="filters" id="filters" role="group" aria-label="Қалдық түрі бойынша сүзгі"></div>
+        <button class="btn btn-accent btn-block" id="btn-nearest" type="button">📍 Маған ең жақын пункт</button>
+        <p class="hint" id="nearest-hint" hidden></p>
+      </div>
+      <div class="list-meta" id="list-meta"></div>
+      <ul class="point-list" id="point-list"></ul>
+    </aside>
+
+    <section class="map-wrap" aria-label="Карта">
+      <div id="map"></div>
+      <div class="map-legend" id="legend"></div>
+    </section>
+  </main>
+
+  <!-- Пункт туралы толық ақпарат -->
+  <dialog id="dlg-point" class="dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
+    <div id="point-details"></div>
+  </dialog>
+
+  <!-- Жаңа пункт ұсыну -->
+  <dialog id="dlg-suggest" class="dialog dialog-wide">
+    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
+    <h2>Жаңа пункт ұсыну</h2>
+    <p class="muted">Ұсыныс әкімші тексеріп бекіткеннен кейін ғана картада жарияланады.</p>
+    <form id="form-suggest" class="form" novalidate>
+      <div class="form-grid">
+        <div class="form-col">
+          <label>Атауы *
+            <input name="name" required maxlength="120" placeholder="Мыс.: 5 шағын аудандағы контейнер">
+            <span class="field-error" data-error-for="name"></span>
+          </label>
+          <label>Мекенжайы *
+            <input name="address" required maxlength="200" placeholder="Ақтау қ., … шағын аудан, … үй">
+            <span class="field-error" data-error-for="address"></span>
+          </label>
+          <fieldset>
+            <legend>Қабылданатын қалдық түрлері *</legend>
+            <div class="checks" id="suggest-types"></div>
+            <span class="field-error" data-error-for="types"></span>
+          </fieldset>
+          <label>Жұмыс уақыты
+            <input name="hours" maxlength="100" placeholder="Дс–Жм 09:00–18:00">
+            <span class="field-error" data-error-for="hours"></span>
+          </label>
+          <label>Байланыс телефоны
+            <input name="phone" maxlength="20" placeholder="+7 7xx xxx xx xx">
+            <span class="field-error" data-error-for="phone"></span>
+          </label>
+          <label>Қосымша ақпарат
+            <textarea name="description" rows="2" maxlength="500"></textarea>
+            <span class="field-error" data-error-for="description"></span>
+          </label>
+          <label>Атыңыз (міндетті емес)
+            <input name="suggested_by" maxlength="60">
+          </label>
+        </div>
+        <div class="form-col">
+          <p class="label">Орны * <span class="muted">— картадан басыңыз</span></p>
+          <div id="pick-map" class="pick-map"></div>
+          <p class="muted small" id="pick-coords">Нүкте таңдалмаған</p>
+          <span class="field-error" data-error-for="location"></span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Жіберу</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ЖИ арқылы тану -->
+  <dialog id="dlg-ai" class="dialog dialog-wide">
+    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
+    <h2>📷 Қалдықты суреттен анықтау</h2>
+    <p class="muted">Сурет серверге жіберілмейді: нейрожелі (MobileNet v2) тікелей сіздің құрылғыңызда жұмыс істейді.</p>
+    <div class="ai-grid">
+      <div class="ai-photo">
+        <label class="drop" id="ai-drop">
+          <input type="file" id="ai-file" accept="image/*" capture="environment" hidden>
+          <img id="ai-preview" alt="" hidden>
+          <span class="drop-hint" id="ai-drop-hint">
+            <span class="drop-icon" aria-hidden="true">📷</span>
+            <strong>Сурет таңдаңыз немесе түсіріңіз</strong>
+            <small>Бөтелке, қорап, телефон, шыны ыдыс…</small>
+          </span>
+        </label>
+      </div>
+      <div class="ai-result" id="ai-result">
+        <p class="muted" id="ai-status">Қалдықтың суретін жүктеңіз. Модель алғаш рет жүктелгенде бірнеше секунд кетеді.</p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Шағым -->
+  <dialog id="dlg-complaint" class="dialog">
+    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
+    <h2>Шағым жіберу</h2>
+    <p class="muted" id="complaint-point-name"></p>
+    <form id="form-complaint" class="form" novalidate>
+      <fieldset>
+        <legend>Себебі *</legend>
+        <label class="radio"><input type="radio" name="reason" value="closed"> Пункт жұмыс істемейді / жоқ</label>
+        <label class="radio"><input type="radio" name="reason" value="wrong_data"> Ақпарат қате (уақыт, мекенжай, түрлер)</label>
+        <label class="radio"><input type="radio" name="reason" value="other"> Басқа</label>
+        <span class="field-error" data-error-for="reason"></span>
+      </fieldset>
+      <label>Толығырақ
+        <textarea name="message" rows="3" maxlength="500" placeholder="Не дұрыс емес екенін жазыңыз"></textarea>
+        <span class="field-error" data-error-for="message"></span>
+      </label>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Жіберу</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/recognize.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

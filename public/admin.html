@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoMap — Әкімші панелі</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-admin">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-logo" aria-hidden="true">♻️</span>
+      <span>
+        <strong>EcoMap</strong>
+        <small>Әкімші панелі</small>
+      </span>
+    </a>
+    <nav class="topbar-actions">
+      <a class="btn btn-ghost" href="/">← Картаға</a>
+      <button class="btn btn-ghost" id="btn-logout" type="button" hidden>Шығу</button>
+    </nav>
+  </header>
+
+  <!-- Кіру -->
+  <section id="login-view" hidden>
+    <div class="login-card">
+      <h1>Әкімші кіруі</h1>
+      <p class="muted">Ұсыныстарды бекіту және шағымдарды қарау үшін кіріңіз.</p>
+      <form id="form-login" class="form" novalidate>
+        <label>Логин <input name="username" autocomplete="username" required></label>
+        <label>Құпиясөз <input name="password" type="password" autocomplete="current-password" required></label>
+        <span class="field-error" id="login-error"></span>
+        <button class="btn btn-primary btn-block" type="submit">Кіру</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Панель -->
+  <main id="admin-view" class="admin-wrap" hidden>
+    <div class="stats" id="stats"></div>
+
+    <section class="panel panel-alert">
+      <h2>🗑️ Босату керек: толы контейнерлер</h2>
+      <p class="muted small">Тұрғындар қораптағы QR-кодты сканерлеп хабарлаған пункттер. Ең ұзақ күтіп тұрғаны бірінші.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Пункт</th><th>Хабарлама</th><th>Қашаннан бері</th><th>Әрекет</th></tr></thead>
+          <tbody id="full-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="panel-row">
+      <section class="panel">
+        <h2>Қалдық түрлері бойынша пункттер</h2>
+        <div class="bars" id="bars-types"></div>
+      </section>
+      <section class="panel">
+        <h2>Ең көп шағым түскен пункттер</h2>
+        <div class="bars" id="bars-complaints"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>📷 ЖИ: фотодан танылған қалдықтар</h2>
+      <div class="bars" id="bars-ai"></div>
+      <p class="muted small" id="ai-note"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Пункттер</h2>
+      <div class="tabs" id="point-tabs" role="tablist"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Атауы / мекенжайы</th><th>Түрлері</th><th>Ұсынған</th><th>Мәртебе</th><th>Әрекет</th></tr></thead>
+          <tbody id="points-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Шағымдар</h2>
+      <div class="tabs" id="complaint-tabs" role="tablist"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Пункт</th><th>Себебі</th><th>Хабарлама</th><th>Күні</th><th>Мәртебе</th><th>Әрекет</th></tr></thead>
+          <tbody id="complaints-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Пунктті өңдеу -->
+  <dialog id="dlg-edit" class="dialog dialog-wide">
+    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
+    <h2>Пунктті өңдеу</h2>
+    <form id="form-edit" class="form" novalidate>
+      <div class="form-grid">
+        <div class="form-col">
+          <label>Атауы * <input name="name" maxlength="120"><span class="field-error" data-error-for="name"></span></label>
+          <label>Мекенжайы * <input name="address" maxlength="200"><span class="field-error" data-error-for="address"></span></label>
+          <fieldset>
+            <legend>Қалдық түрлері *</legend>
+            <div class="checks" id="edit-types"></div>
+            <span class="field-error" data-error-for="types"></span>
+          </fieldset>
+          <label>Жұмыс уақыты <input name="hours" maxlength="100"><span class="field-error" data-error-for="hours"></span></label>
+          <label>Телефон <input name="phone" maxlength="20"><span class="field-error" data-error-for="phone"></span></label>
+          <label>Сипаттама <textarea name="description" rows="2" maxlength="500"></textarea><span class="field-error" data-error-for="description"></span></label>
+          <label>Дереккөз <input name="source" maxlength="200"><span class="field-error" data-error-for="source"></span></label>
+        </div>
+        <div class="form-col">
+          <p class="label">Орны <span class="muted">— өзгерту үшін картадан басыңыз</span></p>
+          <div id="edit-map" class="pick-map"></div>
+          <p class="muted small" id="edit-coords"></p>
+          <span class="field-error" data-error-for="location"></span>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Сақтау</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

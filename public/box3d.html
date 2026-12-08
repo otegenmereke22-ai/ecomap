@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EcoMap-бокс — 3D модель</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page-box">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-logo" aria-hidden="true">♻️</span>
+      <span>
+        <strong>EcoMap-бокс</strong>
+        <small>Сұрыптау қорабының 3D моделі</small>
+      </span>
+    </a>
+    <nav class="topbar-actions">
+      <a class="btn btn-ghost" href="/">← Картаға</a>
+    </nav>
+  </header>
+
+  <main class="box-layout">
+    <section class="box-stage">
+      <canvas id="box-canvas" aria-label="EcoMap-бокстың 3D моделі: үш бөлімді сұрыптау қорабы — пластик, қағаз, батарея; артқы тақтада QR-код"></canvas>
+      <div class="box-toolbar" role="toolbar" aria-label="3D модельді басқару">
+        <button class="tool" id="t-doors" type="button" aria-pressed="false">🚪 Есіктерді ашу</button>
+        <button class="tool" id="t-dims" type="button" aria-pressed="false">📏 Өлшемдер</button>
+        <button class="tool" id="t-sensors" type="button" aria-pressed="false">📡 Датчиктер</button>
+        <button class="tool" id="t-rotate" type="button" aria-pressed="true">🔄 Айналу</button>
+        <button class="tool" id="t-reset" type="button">🎯 Бастапқы көрініс</button>
+        <button class="tool" id="t-shot" type="button">📸 PNG сақтау</button>
+      </div>
+      <p class="box-hint">Тышқанмен айналдырыңыз · дөңгелекпен жақындатыңыз</p>
+    </section>
+
+    <aside class="box-spec">
+      <h1>EcoMap-бокс</h1>
+      <p class="muted">Колледж, университет және тұрғын үй аулаларына арналған үш бөлімді сұрыптау қорабы. Әр бөлімнің түсі картадағы белгімен бірдей, ал артқы тақтадағы QR-код EcoMap платформасына қосады.</p>
+
+      <h2>Бөлімдер</h2>
+      <ul class="spec-list">
+        <li><span class="sw" style="--c:#2563eb"></span><div><strong>🧴 Пластик</strong><small>Ішкі контейнер 30×32×65 см · дөңгелек тесік Ø12 см (бөтелке)</small></div></li>
+        <li><span class="sw" style="--c:#ca8a04"></span><div><strong>📦 Қағаз</strong><small>Ішкі контейнер 30×32×65 см · жалпақ саңылау 24×3 см (картон, қағаз)</small></div></li>
+        <li><span class="sw" style="--c:#dc2626"></span><div><strong>🔋 Батарея</strong><small>Жабық металл қорап 15×15×25 см · Ø3 см тесіктер · астында электроника бөлімі</small></div></li>
+      </ul>
+
+      <h2>Өлшемдері</h2>
+      <table class="spec-table">
+        <tr><td>Жалпы (Е × Б × Т)</td><td>88 × 128 × 36 см</td></tr>
+        <tr><td>Корпус биіктігі</td><td>88 см (тұғырымен)</td></tr>
+        <tr><td>Ақпарат тақтасы</td><td>88 × 40 см, QR-кодпен</td></tr>
+        <tr><td>Материал</td><td>Фанера 15 мм немесе ПВХ, бояу; батарея қорабы — металл</td></tr>
+      </table>
+
+      <h2>Ақылды нұсқа</h2>
+      <p class="muted small">Әр қақпақтың астында ультрадыбыстық датчик (HC-SR04) толу деңгейін өлшейді. Батарея бөлімінің астындағы ESP32 деректі Wi-Fi арқылы EcoMap API-ге жібереді. Ал карта мен әкімші панелі «босату керек» дегенді көрсетеді. Қазіргі нұсқада толу туралы хабарламаны тұрғын QR арқылы жібереді.</p>
+
+      <h2>Қауіпсіздік</h2>
+      <ul class="safety">
+        <li>Батареялар жабық, жанбайтын ыдыста сақталады, ыстық пен күн көзінен алыс тұрады.</li>
+        <li>Литий батареялардың полюстерін скотчпен жабу керек.</li>
+        <li>Есіктер кілтпен жабылады, тек қызметкер ашады.</li>
+      </ul>
+      <a class="btn btn-primary btn-block" href="/sticker.html?id=7" target="_blank" rel="noopener">🔳 QR-жапсырманы басып шығару</a>
+    </aside>
+  </main>
+
+  <script type="module" src="/js/box3d.js"></script>
+</body>
+</html>
