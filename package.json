@@ -1,0 +1,25 @@
+{
+  "name": "ecomap",
+  "version": "1.1.0",
+  "description": "EcoMap — қалдықты ЖИ арқылы тану және қабылдау пункттерінің картасы (Code Avengers 2026)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/seed.js --reset",
+    "test": "node --test tests/",
+    "fetch-model": "node scripts/fetch-model.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "@tensorflow-models/mobilenet": "^2.1.1",
+    "@tensorflow/tfjs": "^4.22.0",
+    "express": "^5.1.0",
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4",
+    "three": "^0.187.0"
+  }
+}
