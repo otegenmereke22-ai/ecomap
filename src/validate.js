@@ -59,25 +59,8 @@ function validateComplaint(body) {
   return { value, errors };
 }
 
-// ЖИ тану нәтижесі: модель тапқан түр, жапсырма, сенімділік және пайдаланушы түзеткені
-function validateRecognition(body, typeCodes) {
-  const errors = {};
-  const value = {
-    type: str(body.type),
-    label: str(body.label),
-    confidence: Number(body.confidence),
-    corrected: body.corrected === true,
-  };
-  if (!typeCodes.includes(value.type)) errors.type = 'Белгісіз қалдық түрі';
-  checkLength(errors, 'label', value.label, 0, 100, 'Жапсырма');
-  if (!Number.isFinite(value.confidence) || value.confidence < 0 || value.confidence > 1) {
-    errors.confidence = 'Сенімділік 0 мен 1 аралығында болуы керек';
-  }
-  return { value, errors };
-}
-
 function hasErrors(errors) {
   return Object.keys(errors).length > 0;
 }
 
-module.exports = { validatePoint, validateComplaint, validateRecognition, hasErrors, REGION, COMPLAINT_REASONS };
+module.exports = { validatePoint, validateComplaint, hasErrors, REGION, COMPLAINT_REASONS };

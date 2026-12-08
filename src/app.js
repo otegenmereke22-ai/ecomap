@@ -2,7 +2,7 @@ const path = require('node:path');
 const express = require('express');
 const { transaction } = require('./db');
 const { verifyPassword, createSession, requireAdmin } = require('./auth');
-const { validatePoint, validateComplaint, validateRecognition, hasErrors } = require('./validate');
+const { validatePoint, validateComplaint, hasErrors } = require('./validate');
 const { distanceKm } = require('./geo');
 const { rateLimit } = require('./rateLimit');
 
@@ -198,15 +198,6 @@ function createApp(db, { rateLimits = true } = {}) {
     res.type('image/svg+xml').set('Cache-Control', 'no-cache').send(svg);
   });
 
-  // ЖИ тану нәтижесін тіркеу (сурет жіберілмейді, тек нәтиже). Модель дәлдігін бағалау үшін қажет.
-  api.post('/recognitions', limit({ windowMs: 60 * 60 * 1000, max: 120 }), (req, res) => {
-    const { value, errors } = validateRecognition(req.body || {}, typeCodes());
-    if (hasErrors(errors)) return res.status(400).json({ error: 'Деректер қате', fields: errors });
-    const { lastInsertRowid } = db.prepare('INSERT INTO recognitions (type_code, label, confidence, corrected) VALUES (?, ?, ?, ?)')
-      .run(value.type, value.label, value.confidence, value.corrected ? 1 : 0);
-    res.status(201).json({ id: Number(lastInsertRowid) });
-  });
-
   // ---------- Әкімші API ----------
   const admin = express.Router();
 
@@ -317,25 +308,11 @@ function createApp(db, { rateLimits = true } = {}) {
     const suggestionsLast7Days = db.prepare(`SELECT COUNT(*) AS n FROM points
       WHERE suggested_by != '' AND created_at >= datetime('now', '-7 days')`).get().n;
 
-    // ЖИ статистикасы: қанша рет қолданылды, қай түр жиі, модель қаншалықты дұрыс тапты
-    const rec = db.prepare(`SELECT COUNT(*) AS total, COALESCE(SUM(corrected), 0) AS corrected,
-      COALESCE(AVG(confidence), 0) AS avg_conf FROM recognitions`).get();
-    const recByType = db.prepare(`SELECT t.code, t.name, t.color, t.icon, COUNT(r.id) AS n
-      FROM waste_types t LEFT JOIN recognitions r ON r.type_code = t.code
-      GROUP BY t.code ORDER BY n DESC, t.rowid`).all();
-    const ai = {
-      total: rec.total,
-      corrected: rec.corrected,
-      accuracy: rec.total ? Math.round(((rec.total - rec.corrected) / rec.total) * 100) : null,
-      avgConfidence: Math.round(rec.avg_conf * 100),
-      byType: recByType,
-    };
-
     const fullNow = db.prepare(`SELECT COUNT(*) AS n FROM points p WHERE p.status = 'approved'
       AND EXISTS (SELECT 1 FROM fill_events f WHERE ${FULL_AFTER_EMPTIED})`).get().n;
     const qrScansReports = db.prepare("SELECT COUNT(*) AS n FROM fill_events WHERE kind = 'full' AND source = 'qr'").get().n;
 
-    res.json({ byStatus, byType, complaints, complaintsByReason, topComplained, suggestionsLast7Days, ai, fill: { fullNow, qrReports: qrScansReports } });
+    res.json({ byStatus, byType, complaints, complaintsByReason, topComplained, suggestionsLast7Days, fill: { fullNow, qrReports: qrScansReports } });
   });
 
   app.use('/api', api);
@@ -345,8 +322,6 @@ function createApp(db, { rateLimits = true } = {}) {
   // ---------- Статикалық файлдар ----------
   const vendor = (pkg) => express.static(path.join(__dirname, '..', 'node_modules', ...pkg.split('/'), 'dist'));
   app.use('/vendor/leaflet', vendor('leaflet'));
-  app.use('/vendor/tfjs', vendor('@tensorflow/tfjs'));
-  app.use('/vendor/mobilenet', vendor('@tensorflow-models/mobilenet'));
   app.use('/vendor/three', express.static(path.join(__dirname, '..', 'node_modules', 'three', 'build')));
   app.use(express.static(path.join(__dirname, '..', 'public')));
 

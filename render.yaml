@@ -4,7 +4,7 @@ services:
     name: ecomap
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run fetch-model
+    buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /api/types
     envVars:

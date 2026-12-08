@@ -64,16 +64,7 @@
       stat(s.suggestionsLast7Days, 'Соңғы 7 күндегі ұсыныс'),
       stat(s.fill.fullNow, 'Толы контейнер (босату керек)', s.fill.fullNow ? 'bad' : ''),
       stat(s.fill.qrReports, 'QR арқылы хабарлама'),
-      stat(s.ai.total, 'ЖИ арқылы тану'),
-      stat(s.ai.accuracy === null ? '—' : `${s.ai.accuracy}%`, 'Модель дәлдігі (түзетілмегені)'),
     );
-    const maxAi = Math.max(1, ...s.ai.byType.map((t) => t.n));
-    $('bars-ai').replaceChildren(...(s.ai.total
-      ? s.ai.byType.map((t) => bar(`${t.icon} ${t.name}`, t.n, maxAi, t.color))
-      : [h('p', { class: 'muted' }, 'Әзірге ЖИ арқылы тану болған жоқ')]));
-    $('ai-note').textContent = s.ai.total
-      ? `Орташа сенімділік: ${s.ai.avgConfidence}% · Пайдаланушы түзеткені: ${s.ai.corrected} / ${s.ai.total}`
-      : '';
     const maxType = Math.max(1, ...s.byType.map((t) => t.n));
     $('bars-types').replaceChildren(...s.byType.map((t) => bar(`${t.icon} ${t.name}`, t.n, maxType, t.color)));
     const maxC = Math.max(1, ...s.topComplained.map((t) => t.n));

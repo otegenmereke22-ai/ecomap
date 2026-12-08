@@ -57,16 +57,6 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at INTEGER NOT NULL
 );
 
--- ЖИ арқылы фотодан тану нәтижелері (суреттің өзі сақталмайды)
-CREATE TABLE IF NOT EXISTS recognitions (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  type_code  TEXT REFERENCES waste_types(code),
-  label      TEXT NOT NULL DEFAULT '',
-  confidence REAL NOT NULL DEFAULT 0,
-  corrected  INTEGER NOT NULL DEFAULT 0 CHECK (corrected IN (0, 1)),
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
-);
-
 -- Контейнер толуы: тұрғын QR арқылы «толы» деп хабарлайды, әкімші «босатылды» деп белгілейді.
 -- Пункттің қазіргі күйі = соңғы 'emptied' оқиғасынан кейінгі 'full' хабарламалары.
 CREATE TABLE IF NOT EXISTS fill_events (

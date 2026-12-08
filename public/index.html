@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>EcoMap — қалдықты ЖИ арқылы тану және қабылдау пункттерінің картасы</title>
-  <meta name="description" content="Қалдықты суретке түсіріңіз: нейрожелі түрін анықтап, Ақтаудағы ең жақын қабылдау пунктін көрсетеді.">
+  <title>EcoMap — Ақтаудағы қалдық қабылдау пункттерінің картасы</title>
+  <meta name="description" content="Ақтаудағы қалдық қабылдау пункттері бір картада: түр бойынша сүзу, ең жақын пункт, жаңа пункт ұсыну және шағым.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♻️</text></svg>">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/style.css">
@@ -15,7 +15,7 @@
       <span class="brand-logo" aria-hidden="true">♻️</span>
       <span>
         <strong>EcoMap</strong>
-        <small>Ақтау · қалдықты тану және өткізу картасы</small>
+        <small>Ақтау · қалдық қабылдау пункттерінің картасы</small>
       </span>
     </a>
     <nav class="topbar-actions">
@@ -28,13 +28,6 @@
   <main class="layout">
     <aside class="sidebar" aria-label="Пункттер тізімі">
       <div class="sidebar-controls">
-        <button class="ai-cta" id="btn-ai" type="button">
-          <span class="ai-cta-icon" aria-hidden="true">📷</span>
-          <span>
-            <strong>Суретке түсіріп анықтау</strong>
-            <small>ЖИ қалдық түрін тауып, ең жақын пунктті көрсетеді</small>
-          </span>
-        </button>
         <label class="search">
           <span class="visually-hidden">Іздеу</span>
           <input id="search" type="search" placeholder="Атауы немесе мекенжайы бойынша іздеу…" autocomplete="off">
@@ -109,29 +102,6 @@
     </form>
   </dialog>
 
-  <!-- ЖИ арқылы тану -->
-  <dialog id="dlg-ai" class="dialog dialog-wide">
-    <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
-    <h2>📷 Қалдықты суреттен анықтау</h2>
-    <p class="muted">Сурет серверге жіберілмейді: нейрожелі (MobileNet v2) тікелей сіздің құрылғыңызда жұмыс істейді.</p>
-    <div class="ai-grid">
-      <div class="ai-photo">
-        <label class="drop" id="ai-drop">
-          <input type="file" id="ai-file" accept="image/*" capture="environment" hidden>
-          <img id="ai-preview" alt="" hidden>
-          <span class="drop-hint" id="ai-drop-hint">
-            <span class="drop-icon" aria-hidden="true">📷</span>
-            <strong>Сурет таңдаңыз немесе түсіріңіз</strong>
-            <small>Бөтелке, қорап, телефон, шыны ыдыс…</small>
-          </span>
-        </label>
-      </div>
-      <div class="ai-result" id="ai-result">
-        <p class="muted" id="ai-status">Қалдықтың суретін жүктеңіз. Модель алғаш рет жүктелгенде бірнеше секунд кетеді.</p>
-      </div>
-    </div>
-  </dialog>
-
   <!-- Шағым -->
   <dialog id="dlg-complaint" class="dialog">
     <form method="dialog" class="dialog-close-row"><button class="icon-btn" aria-label="Жабу">✕</button></form>
@@ -157,7 +127,6 @@
 
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/js/common.js"></script>
-  <script src="/js/recognize.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

@@ -131,29 +131,13 @@ test('шығудан кейін токен жарамсыз', async () => {
   assert.equal((await req('/api/admin/stats', { token })).status, 401);
 });
 
-test('ЖИ тану нәтижесін тіркеу және статистика', async () => {
-  const bad = await req('/api/recognitions', { method: 'POST', body: { type: 'uranium', confidence: 2 } });
-  assert.equal(bad.status, 400);
-  assert.ok(bad.data.fields.type && bad.data.fields.confidence);
-
-  assert.equal((await req('/api/recognitions', { method: 'POST', body: { type: 'plastic', label: 'water bottle', confidence: 0.8 } })).status, 201);
-  assert.equal((await req('/api/recognitions', { method: 'POST', body: { type: 'glass', label: 'water bottle', confidence: 0.6, corrected: true } })).status, 201);
-
-  const token = await login();
-  const { data } = await req('/api/admin/stats', { token });
-  assert.equal(data.ai.total, 2);
-  assert.equal(data.ai.corrected, 1);
-  assert.equal(data.ai.accuracy, 50);
-  assert.equal(data.ai.avgConfidence, 70);
-  assert.equal(data.ai.byType.find((t) => t.code === 'plastic').n, 1);
-});
-
-test('ЖИ кітапханалары мен моделі сервер арқылы беріледі', async () => {
-  for (const path of ['/vendor/tfjs/tf.es2017.min.js', '/vendor/mobilenet/mobilenet.min.js', '/js/recognize.js',
+test('карта мен 3D кітапханалары сервер арқылы беріледі', async () => {
+  for (const path of ['/vendor/leaflet/leaflet.js', '/vendor/leaflet/leaflet.css',
     '/vendor/three/three.module.js', '/vendor/three/three.core.js', '/box3d.html', '/js/box3d.js']) {
     const res = await fetch(base + path);
     assert.equal(res.status, 200, path);
   }
+  assert.equal((await fetch(`${base}/api/recognitions`, { method: 'POST' })).status, 404); // ЖИ алынып тасталған
 });
 
 test('QR-код SVG түрінде беріледі', async () => {
