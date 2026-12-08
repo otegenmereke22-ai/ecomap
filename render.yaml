@@ -1,0 +1,16 @@
+# Render.com — тегін веб-сервис (Blueprint). Репозиторийді Render-ге қосқанда осы файл оқылады.
+services:
+  - type: web
+    name: ecomap
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run fetch-model
+    startCommand: npm start
+    healthCheckPath: /api/types
+    envVars:
+      - key: NODE_VERSION
+        value: "22.14.0"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD
+        generateValue: true
